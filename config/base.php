@@ -111,24 +111,34 @@ function conectar()
     $conexion = mysqli_init();
     $banderas = 0;
     if (DB_SSL === '1') {
-        // Bases en la nube (TiDB Cloud) exigen TLS: se verifica el certificado con el almacén del sistema.
+        // Bases en la nube (TiDB Cloud) exigen TLS. Falla cerrado: sin almacén de certificados no se conecta,
+        // y siempre se verifica el certificado y el nombre del servidor.
         $ca = null;
         foreach (['/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem'] as $ruta) {
             if (is_readable($ruta)) { $ca = $ruta; break; }
         }
+        if ($ca === null) {
+            http_response_code(503);
+            die('No se encontró el almacén de certificados para la conexión segura con la base de datos.');
+        }
         $conexion->ssl_set(null, null, $ca, null, null);
+        $conexion->options(MYSQLI_OPT_SSL_VERIFY_SERVER_CERT, true);
         $banderas = MYSQLI_CLIENT_SSL;
     }
-    @$conexion->real_connect(DB_HOST, DB_USER, DB_PASS, '', (int) DB_PORT, null, $banderas);
+    try {
+        $conexion->real_connect(DB_HOST, DB_USER, DB_PASS, '', (int) DB_PORT, null, $banderas);
+    } catch (mysqli_sql_exception $error) {
+        // PHP 8.1+ lanza excepción; el detalle (usuario, host) no se muestra en la demo pública.
+        http_response_code(503);
+        die(MODO_DEMO
+            ? 'La demo no puede conectarse a la base de datos en este momento. Inténtalo más tarde.'
+            : 'No se pudo conectar con MySQL. Asegúrate de que Apache y MySQL estén iniciados en el panel de XAMPP.'
+              . '<br>Detalle: ' . e($error->getMessage()));
+    }
     if ($conexion->connect_errno) {
-        if (MODO_DEMO) {
-            // En público no se muestran detalles de la conexión (usuario, host).
-            http_response_code(503);
-            die('La demo no puede conectarse a la base de datos en este momento. Inténtalo más tarde.');
-        }
         die(
             'No se pudo conectar con MySQL. Asegúrate de que Apache y MySQL estén iniciados en el panel de XAMPP.'
-            . '<br>Detalle: ' . $conexion->connect_error
+            . '<br>Detalle: ' . e($conexion->connect_error)
         );
     }
     $conexion->set_charset('utf8mb4');
