@@ -24,4 +24,7 @@
       </nav>
     </div>
   </header>
+  <?php if (MODO_DEMO): ?>
+    <div class="contenedor"><div class="aviso aviso-correcto">Demo pública con datos ficticios: el rastreo funciona; los expedientes son de solo lectura y la consulta de DNI usa DNI de ejemplo (00000001, 11111111, 44444444).</div></div>
+  <?php endif; ?>
   <main class="contenedor">

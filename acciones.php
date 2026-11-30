@@ -10,6 +10,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirigir('personas.php');
 }
 
+if (MODO_DEMO) {
+    if (($_POST['accion'] ?? '') === 'guardar_ajax') {
+        responder_json(['ok' => false, 'mensaje' => 'Demo pública: guardar está desactivado.']);
+    }
+    redirigir('personas.php?ok=demo');
+}
+
 $redesPermitidas = [
     'GitHub', 'Dev.to', 'Stack Overflow', 'Dailymotion', 'Hacker News', 'Reddit',
     'Instagram', 'TikTok', 'X', 'YouTube', 'Facebook', 'Twitch', 'Pinterest',

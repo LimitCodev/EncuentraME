@@ -91,6 +91,8 @@ include 'plantilla/cabecera.php';
     <div class="aviso aviso-correcto">Expediente eliminado.</div>
   <?php elseif ($mensaje === 'duplicado'): ?>
     <div class="aviso aviso-error">Ese DNI/RUC ya estaba registrado en otro expediente.</div>
+  <?php elseif ($mensaje === 'demo'): ?>
+    <div class="aviso aviso-error">Demo pública: crear, editar y eliminar están desactivados. Puedes buscar y ver los expedientes de ejemplo.</div>
   <?php elseif ($mensaje === 'error'): ?>
     <div class="aviso aviso-error">Faltan datos obligatorios. El campo «Nombres» es requerido.</div>
   <?php endif; ?>

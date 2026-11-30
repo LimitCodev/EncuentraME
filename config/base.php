@@ -108,8 +108,24 @@ function consultar_apis_en_paralelo(array $peticiones)
 /** Abre la conexión con MySQL (sin seleccionar base de datos todavía). */
 function conectar()
 {
-    $conexion = new mysqli(DB_HOST, DB_USER, DB_PASS, '', (int) DB_PORT);
+    $conexion = mysqli_init();
+    $banderas = 0;
+    if (DB_SSL === '1') {
+        // Bases en la nube (TiDB Cloud) exigen TLS: se verifica el certificado con el almacén del sistema.
+        $ca = null;
+        foreach (['/etc/pki/tls/certs/ca-bundle.crt', '/etc/ssl/certs/ca-certificates.crt', '/etc/ssl/cert.pem'] as $ruta) {
+            if (is_readable($ruta)) { $ca = $ruta; break; }
+        }
+        $conexion->ssl_set(null, null, $ca, null, null);
+        $banderas = MYSQLI_CLIENT_SSL;
+    }
+    @$conexion->real_connect(DB_HOST, DB_USER, DB_PASS, '', (int) DB_PORT, null, $banderas);
     if ($conexion->connect_errno) {
+        if (MODO_DEMO) {
+            // En público no se muestran detalles de la conexión (usuario, host).
+            http_response_code(503);
+            die('La demo no puede conectarse a la base de datos en este momento. Inténtalo más tarde.');
+        }
         die(
             'No se pudo conectar con MySQL. Asegúrate de que Apache y MySQL estén iniciados en el panel de XAMPP.'
             . '<br>Detalle: ' . $conexion->connect_error
