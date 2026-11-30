@@ -15,7 +15,7 @@ if ($busqueda === '') {
 } else {
     $como = '%' . $busqueda . '%';
     $sentencia = $conexion->prepare(
-        'SELECT COUNT(*) AS total FROM personas WHERE nombres LIKE ? OR alias LIKE ? OR dni LIKE ?'
+        'SELECT COUNT(*) AS total FROM personas WHERE nombres COLLATE utf8mb4_general_ci LIKE ? OR alias COLLATE utf8mb4_general_ci LIKE ? OR dni LIKE ?'
     );
     $sentencia->bind_param('sss', $como, $como, $como);
     $sentencia->execute();
@@ -41,7 +41,7 @@ if ($busqueda === '') {
     $sentencia->execute();
 } else {
     $sentencia = $conexion->prepare(
-        "SELECT * FROM personas WHERE nombres LIKE ? OR alias LIKE ? OR dni LIKE ?
+        "SELECT * FROM personas WHERE nombres COLLATE utf8mb4_general_ci LIKE ? OR alias COLLATE utf8mb4_general_ci LIKE ? OR dni LIKE ?
          ORDER BY id DESC LIMIT $desde, $porPagina"
     );
     $sentencia->bind_param('sss', $como, $como, $como);
