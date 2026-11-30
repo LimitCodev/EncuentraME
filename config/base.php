@@ -171,7 +171,7 @@ function instalar_base()
             estado VARCHAR(20) NOT NULL DEFAULT "por revisar",
             notas VARCHAR(600) NOT NULL DEFAULT "",
             creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci'
     );
 
     /* Caché de verificaciones de redes (evita agotar los límites por hora
