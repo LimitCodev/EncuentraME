@@ -1,0 +1,13 @@
+{
+  "functions": {
+    "api/*.php": { "runtime": "vercel-php@0.8.0" }
+  },
+  "routes": [
+    { "src": "/", "dest": "/api/index.php?__pagina=index" },
+    { "src": "/(index|personas|persona_form|acciones)\\.php", "dest": "/api/index.php?__pagina=$1" },
+    { "src": "/api/(red|web|dni|ruc)\\.php", "dest": "/api/$1.php" },
+    { "src": "/(config|plantilla|api)/.*", "status": 404, "dest": "/api/index.php?__pagina=404" },
+    { "src": "/.*\\.(php|sql)", "status": 404, "dest": "/api/index.php?__pagina=404" },
+    { "handle": "filesystem" }
+  ]
+}
